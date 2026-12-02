@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Solo Backend: APIs, integrações de pagamento (Pix, boleto e cartão) e sistemas sob medida em Python, Django e AWS. Desde 2021.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Solo Backend">
+<meta property="og:description" content="APIs, integrações de pagamento e sistemas sob medida em Python, Django e AWS. Desde 2021.">
+<meta property="og:url" content="https://solobackend.com.br/">
+<meta property="og:locale" content="pt_BR">
+<link rel="canonical" href="https://solobackend.com.br/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23e8251a'/%3E%3C/svg%3E">
+<title>Solo Backend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: empresa de engenharia backend falando com quem contrata
+   IDEA painel de controle de um sistema em produção: o caminho de uma transação, estação por estação
+   PICTURE a rota de uma requisição (app → API → fila → banco → Pix/boleto/cartão) com um pacote percorrendo
+   COLOUR painel aço #d5dbe0, preto, branco, vermelho de alarme #e8251a; à noite #16191c
+   TYPE Inter Tight 800 + Inter
+   LAYOUT laptop: título e chamada à esquerda, números à direita, rota inteira abaixo; celular: título, rota vertical, botões */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0d0f11,#eef1f3);--soft:light-dark(#4a5259,#a7b0b8);--line:light-dark(#c3cbd2,#343b42);--red:light-dark(#e8251a,#ff4b3e);--card:light-dark(#ffffff,#1c2024)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+a{color:inherit;text-underline-offset:3px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Inter Tight",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(40px,6vw,72px);max-width:13em}
+h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:24px;max-width:22em}
+h3{font-size:21px;font-weight:600;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.hero{background:var(--panel);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px "Inter Tight",sans-serif;margin-bottom:clamp(24px,4vw,48px)}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 25%,transparent)}
+.brand nav{margin-left:auto;display:flex;gap:18px;font:500 15px Inter,sans-serif}
+.brand nav a{text-decoration:none}
+.brand nav a:hover{color:var(--red)}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 48px;align-items:end}
+.lead{font-size:clamp(17px,1.8vw,20px);margin:16px 0 22px;max-width:36em;color:var(--soft)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;border-radius:4px}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.figs div{border-top:2px solid var(--ink);padding-top:10px}
+.figs b{display:block;font:800 clamp(34px,4.2vw,52px)/1 "Inter Tight",sans-serif}
+.figs span{font-size:14px;color:var(--soft)}
+.route{position:relative;height:250px;margin-top:clamp(28px,4vw,44px);background:var(--card);border:1px solid var(--line);border-radius:6px}
+.route svg{position:absolute;inset:0;width:100%;height:100%}
+.route svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.cap{font-size:14px;color:var(--soft);margin-top:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.svc{border-top:3px solid var(--ink);padding-top:14px}
+.svc p{color:var(--soft);margin-top:8px}
+.svc ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.alt{background:var(--panel)}
+.product{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.product .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product .facts div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+.product .facts b{display:block;font:800 36px/1 "Inter Tight",sans-serif;color:var(--red)}
+.product .facts span{font-size:14px;color:var(--soft)}
+.product ul{padding-left:18px;margin:12px 0 0}
+.product li{margin-bottom:6px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s}
+.step{padding:18px 20px 18px 0;border-top:2px solid var(--ink);position:relative}
+.step::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:800 15px "Inter Tight",sans-serif;margin-bottom:10px}
+.step p{color:var(--soft);font-size:15px;margin-top:6px}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.stack span{font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px;background:var(--card)}
+.founder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;align-items:start}
+.founder .who{font:800 28px/1.1 "Inter Tight",sans-serif}
+.founder dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0}
+.founder dt{font-weight:600;white-space:nowrap}
+.founder dd{margin:0;color:var(--soft)}
+footer{background:var(--ink);color:var(--bg)}
+footer h2{color:var(--bg)}
+footer p{opacity:.8;max-width:38em}
+footer .btn{border-color:var(--bg)}
+footer .btn:hover{background:var(--bg);color:var(--ink)}
+footer small{display:block;margin-top:32px;opacity:.65}
+@media(max-width:900px){.top,.product,.founder{grid-template-columns:minmax(0,1fr)}.grid4,.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+@media(max-width:600px){.brand nav{display:none}.grid4,.steps{grid-template-columns:minmax(0,1fr)}.route{height:430px}.product .facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.pkt{display:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div class="brand"><i></i>Solo Backend<nav><a href="#servicos">Serviços</a><a href="#produto">Produto</a><a href="#como">Como trabalhamos</a><a href="#contato">Contato</a></nav></div>
+  <div class="top">
+   <div>
+    <h1>O backend que segura o seu negócio em produção.</h1>
+    <p class="lead">Desde outubro de 2021 a Solo Backend projeta, constrói e mantém APIs, integrações de pagamento e sistemas sob medida em Python, Django e AWS, para empresas que não podem parar.</p>
+    <div class="cta"><a class="btn main" href="#contato">Fale sobre o seu projeto</a><a class="btn" href="#produto">Conheça o CRM</a></div>
+   </div>
+   <div class="figs">
+    <div><b>2021</b><span>empresa aberta em outubro</span></div>
+    <div><b>17</b><span>anos de experiência do fundador</span></div>
+    <div><b>3</b><span>meios de pagamento integrados: Pix, boleto e cartão</span></div>
+   </div>
+  </div>
+  <div class="route" id="route" role="img" aria-label="Caminho de uma transação: seu app, API, fila assíncrona, banco de dados e provedores de pagamento"></div>
+  <p class="cap">O caminho de uma transação que construímos de ponta a ponta: cada estação testada, monitorada e pronta para crescer.</p>
+ </div>
+</header>
+
+<section class="band" id="servicos">
+ <div class="wrap">
+  <h2>O que a Solo Backend entrega</h2>
+  <div class="grid4">
+   <div class="svc"><h3>Pagamentos e finanças</h3><p>Integrações de cartão, Pix e boleto, antifraude, webhooks de vários provedores, conciliação automática e extratos bancários.</p></div>
+   <div class="svc"><h3>APIs e microsserviços</h3><p>APIs REST documentadas, processamento assíncrono com filas e serviços que escalam sem reescrever tudo.</p></div>
+   <div class="svc"><h3>Sistemas sob medida</h3><p>SaaS multiempresa, painéis administrativos, relatórios e automações, do desenho do banco à tela.</p></div>
+   <div class="svc"><h3>Nuvem e IA aplicada</h3><p>Infra na AWS com Terraform, serverless com Lambda e Chalice, agentes de IA e servidores MCP ligados aos seus sistemas.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="produto">
+ <div class="wrap product">
+  <div>
+   <h2>Produto: CRM para correspondentes bancários</h2>
+   <p>Um sistema completo para correspondentes: digitação de propostas, comissões, faturamento, campanhas, mailing, metas e painéis. Cada empresa tem a sua base isolada, e cada regra financeira é calculada com precisão de centavos e fica registrada para auditoria.</p>
+   <ul>
+    <li>Uma base de dados separada por empresa, com subdomínio próprio</li>
+    <li>Comissões, estornos e conciliação de notas com trilha de auditoria</li>
+    <li>Nada que afeta o histórico é apagado: tudo é versionado</li>
+    <li>Sobe na AWS com um comando e desliga fora do expediente para economizar</li>
+   </ul>
+  </div>
+  <div class="facts">
+   <div><b>6.600+</b><span>testes automatizados no backend</span></div>
+   <div><b>984</b><span>testes no frontend</span></div>
+   <div><b>23</b><span>módulos de negócio</span></div>
+   <div><b>95%+</b><span>score de mutação em cada regra de comissão</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="como">
+ <div class="wrap">
+  <h2>Como trabalhamos</h2>
+  <div class="steps">
+   <div class="step"><h3>Entender</h3><p>Conversa sobre o problema, as regras do negócio e o que já existe. Nada de regra inventada: o que não está claro vira pergunta.</p></div>
+   <div class="step"><h3>Especificar</h3><p>Escopo escrito com critérios de aceite, decisões registradas e estimativa antes de começar.</p></div>
+   <div class="step"><h3>Construir</h3><p>Entregas pequenas, cada uma com testes, revisão e documentação. Você acompanha cada etapa.</p></div>
+   <div class="step"><h3>Operar</h3><p>Deploy, monitoramento e manutenção. O sistema continua sendo cuidado depois de entrar no ar.</p></div>
+  </div>
+  <div class="stack" aria-label="Tecnologias">
+   <span>Python</span><span>Django</span><span>DRF</span><span>FastAPI</span><span>AWS Chalice</span><span>Celery</span><span>RabbitMQ</span><span>SQS e SNS</span><span>PostgreSQL</span><span>MySQL</span><span>DynamoDB</span><span>Redis</span><span>React</span><span>Vue.js</span><span>TypeScript</span><span>Docker</span><span>Terraform</span><span>LangGraph</span><span>MCP</span>
+  </div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap founder">
+  <div>
+   <h2>Quem está por trás</h2>
+   <p class="who">Nonato Sales</p>
+   <p>Fundador e engenheiro responsável. Programa desde 2009 e trabalha com Python e Django há mais de uma década, a maior parte em pagamentos e serviços financeiros.</p>
+   <p><a href="https://github.com/nonatin1000">github.com/nonatin1000</a></p>
+  </div>
+  <dl>
+   <dt>Formação</dt><dd>Bacharel em Ciência da Computação, especialista em Banco de Dados, mestre em Engenharia Elétrica (UFPI) e pós em Engenharia de IA Aplicada em curso</dd>
+   <dt>Pagamentos</dt><dd>Integrações de cartão, Pix, boleto e antifraude; webhooks de Pagar.me e Banco do Brasil; conciliação e extratos</dd>
+   <dt>Nuvem</dt><dd>Lambda, Chalice, DynamoDB, SQS, SNS, S3, SES, CloudWatch e X-Ray em produção</dd>
+   <dt>Pesquisa</dt><dd>Visão computacional aplicada à saúde: quantificação do glaucoma com redes generativas</dd>
+  </dl>
+ </div>
+</section>
+
+<footer class="band" id="contato">
+ <div class="wrap">
+  <h2>Tem um sistema para tirar do papel ou uma integração travada?</h2>
+  <p>Conte o que você precisa. A primeira conversa serve para entender o problema e dizer com franqueza se e como a Solo Backend pode ajudar.</p>
+  <div class="cta"><a class="btn" href="https://github.com/nonatin1000">github.com/nonatin1000</a></div>
+  <small>Solo Backend · Picos, PI · desde outubro de 2021</small>
+ </div>
+</footer>
+
+<script>
+{
+const host = document.getElementById("route");
+const st = [
+ {t:"Seu app ou site", s:"web e mobile"},
+ {t:"API", s:"Django · FastAPI"},
+ {t:"Fila", s:"Celery · SQS"},
+ {t:"Banco", s:"PostgreSQL"},
+ {t:"Pagamento", s:"Pix · boleto · cartão"}
+];
+const draw = () => {
+ const W = host.clientWidth, H = host.clientHeight, vert = W < 560;
+ const m = vert ? {t:48, b:48, x:W * 0.28} : {l:90, r:90, y:H * 0.48};
+ const pts = st.map((_, i) => vert
+  ? [m.x, m.t + i * (H - m.t - m.b) / (st.length - 1)]
+  : [m.l + i * (W - m.l - m.r) / (st.length - 1), m.y]);
+ const path = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+ const nodes = pts.map(([x, y], i) => {
+  const last = i === st.length - 1;
+  const lx = vert ? x + 30 : x, ly1 = vert ? y - 2 : y - 34, ly2 = vert ? y + 17 : y + 48;
+  const anchor = vert ? "start" : "middle";
+  return `<circle cx="${x}" cy="${y}" r="${last ? 20 : 16}" fill="${last ? "var(--red)" : "var(--card)"}" stroke="${last ? "var(--red)" : "var(--ink)"}" stroke-width="3"/>
+   <text x="${lx}" y="${ly1}" text-anchor="${anchor}" font-family="Inter Tight,sans-serif" font-weight="800" font-size="16" fill="var(--ink)">${st[i].t}</text>
+   <text x="${lx}" y="${ly2}" text-anchor="${anchor}" font-size="14" fill="var(--soft)">${st[i].s}</text>`;
+ }).join("");
+ const ticks = pts.slice(0, -1).map(([x, y], i) => {
+  const [x2, y2] = pts[i + 1], mx = (x + x2) / 2, my = (y + y2) / 2;
+  const lbl = ["requisição", "tarefa", "registro", "cobrança"][i];
+  return vert
+   ? `<text x="${mx - 14}" y="${my + 5}" text-anchor="end" font-size="13" fill="var(--soft)">${lbl}</text>`
+   : `<text x="${mx}" y="${my - 12}" text-anchor="middle" font-size="13" fill="var(--soft)">${lbl}</text>`;
+ }).join("");
+ host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
+  <path d="${path}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>
+  <path d="${path}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+  ${ticks}${nodes}
+  <rect class="pkt" width="16" height="12" x="-8" y="-6" rx="2" fill="var(--red)">
+   <animateMotion dur="5s" repeatCount="indefinite" path="${path}" rotate="auto"/>
+  </rect>
+ </svg>`;
+};
+const ro = new ResizeObserver(draw);
+ro.observe(host);
+}
+</script>
+</body>
+</html>
