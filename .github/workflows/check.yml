@@ -24,7 +24,7 @@ jobs:
       - name: Verificar links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --exclude-mail --exclude "^https://wa\.me" --exclude "^https://solobackend\.com\.br" index.html 404.html
+          args: --no-progress --exclude "^https://wa\.me" --exclude "^https://solobackend\.com\.br" index.html 404.html
           fail: true
 
       - name: Lighthouse
