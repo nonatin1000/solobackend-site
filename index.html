@@ -57,6 +57,8 @@ p{margin:0 0 12px}
 .svc{border-top:3px solid var(--ink);padding-top:14px}
 .svc p{color:var(--soft);margin-top:8px}
 .svc ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.prov{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.prov li{font-size:13px;border:1px solid var(--line);border-radius:4px;padding:2px 8px;background:var(--card)}
 .alt{background:var(--panel)}
 .product{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
 .product .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -113,7 +115,8 @@ footer small{display:block;margin-top:32px;opacity:.65}
  <div class="wrap">
   <h2>O que a Solo Backend entrega</h2>
   <div class="grid4">
-   <div class="svc"><h3>Pagamentos e finanças</h3><p>Integrações de cartão, Pix e boleto, antifraude, webhooks de vários provedores, conciliação automática e extratos bancários.</p></div>
+   <div class="svc"><h3>Pagamentos e finanças</h3><p>Integrações de cartão, Pix e boleto, antifraude, webhooks de vários provedores, conciliação automática e extratos bancários.</p>
+    <ul class="prov" aria-label="Provedores e bancos integrados"><li>Mercado Pago</li><li>PagSeguro</li><li>Getnet</li><li>Pagar.me</li><li>Santander</li><li>Banco do Brasil</li></ul></div>
    <div class="svc"><h3>APIs e microsserviços</h3><p>APIs REST documentadas, processamento assíncrono com filas e serviços que escalam sem reescrever tudo.</p></div>
    <div class="svc"><h3>Sistemas sob medida</h3><p>SaaS multiempresa, painéis administrativos, relatórios e automações, do desenho do banco à tela.</p></div>
    <div class="svc"><h3>Nuvem e IA aplicada</h3><p>Infra na AWS com Terraform, serverless com Lambda e Chalice, agentes de IA e servidores MCP ligados aos seus sistemas.</p></div>
@@ -167,7 +170,7 @@ footer small{display:block;margin-top:32px;opacity:.65}
   </div>
   <dl>
    <dt>Formação</dt><dd>Bacharel em Ciência da Computação, especialista em Banco de Dados, mestre em Engenharia Elétrica (UFPI) e pós em Engenharia de IA Aplicada em curso</dd>
-   <dt>Pagamentos</dt><dd>Integrações de cartão, Pix, boleto e antifraude; webhooks de Pagar.me e Banco do Brasil; conciliação e extratos</dd>
+   <dt>Pagamentos</dt><dd>Integrações de cartão, Pix, boleto e antifraude com Mercado Pago, PagSeguro, Getnet, Pagar.me, Santander e Banco do Brasil; webhooks, conciliação e extratos</dd>
    <dt>Nuvem</dt><dd>Lambda, Chalice, DynamoDB, SQS, SNS, S3, SES, CloudWatch e X-Ray em produção</dd>
    <dt>Pesquisa</dt><dd>Visão computacional aplicada à saúde: quantificação do glaucoma com redes generativas</dd>
   </dl>
