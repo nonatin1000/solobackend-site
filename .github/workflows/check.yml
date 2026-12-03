@@ -1,0 +1,31 @@
+name: Verificar site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validar HTML
+        run: npx --yes html-validate@9 index.html 404.html
+
+      - name: Verificar links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --root-dir ${{ github.workspace }} --exclude "^https://wa\.me" --exclude "^https://solobackend\.com\.br" index.html 404.html
+          fail: true
+
+      - name: Lighthouse
+        run: npx --yes @lhci/cli@0.14 autorun
