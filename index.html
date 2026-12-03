@@ -3,16 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Solo Backend: APIs, integrações de pagamento (Pix, boleto e cartão) e sistemas sob medida em Python, Django e AWS. Desde 2021.">
+<meta name="description" content="Integrações de Pix, boleto e cartão, APIs e sistemas sob medida em Python, Django e AWS, mais um CRM para correspondentes bancários. Solo Backend, Picos-PI.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Solo Backend">
-<meta property="og:description" content="APIs, integrações de pagamento e sistemas sob medida em Python, Django e AWS. Desde 2021.">
+<meta property="og:site_name" content="Solo Backend">
+<meta property="og:title" content="Solo Backend: integrações de pagamento, APIs e sistemas na AWS">
+<meta property="og:description" content="Integrações de Pix, boleto e cartão, APIs e sistemas sob medida em Python, Django e AWS, mais um CRM para correspondentes bancários.">
 <meta property="og:url" content="https://solobackend.com.br/">
 <meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://solobackend.com.br/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Solo Backend: o caminho de uma transação, do app ao pagamento">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#d5dbe0">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#22272c">
 <link rel="canonical" href="https://solobackend.com.br/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23e8251a'/%3E%3C/svg%3E">
-<title>Solo Backend</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Solo Backend: integrações de pagamento, APIs e sistemas na AWS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: empresa de engenharia backend falando com quem contrata
@@ -21,11 +31,18 @@
    COLOUR painel aço #d5dbe0, preto, branco, vermelho de alarme #e8251a; à noite #16191c
    TYPE Inter Tight 800 + Inter
    LAYOUT laptop: título e chamada à esquerda, números à direita, rota inteira abaixo; celular: título, rota vertical, botões */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0d0f11,#eef1f3);--soft:light-dark(#4a5259,#a7b0b8);--line:light-dark(#c3cbd2,#343b42);--red:light-dark(#e8251a,#ff4b3e);--card:light-dark(#ffffff,#1c2024)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0d0f11,#eef1f3);--soft:light-dark(#4a5259,#a7b0b8);--line:light-dark(#c3cbd2,#343b42);--red:light-dark(#e8251a,#ff4b3e);--card:light-dark(#ffffff,#1c2024);--red-fill:light-dark(#d42018,#ff4b3e);--on-red:light-dark(#ffffff,#0d0f11)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* cores de reserva para navegadores sem light-dark() (Safari antes do 17.5) */
+@supports not (color:light-dark(#000,#fff)){
+ :root{--bg:#fff;--panel:#d5dbe0;--ink:#0d0f11;--soft:#4a5259;--line:#c3cbd2;--red:#e8251a;--card:#fff;--red-fill:#d42018;--on-red:#fff}
+ @media(prefers-color-scheme:dark){:root{--bg:#16191c;--panel:#22272c;--ink:#eef1f3;--soft:#a7b0b8;--line:#343b42;--red:#ff4b3e;--card:#1c2024;--red-fill:#ff4b3e;--on-red:#0d0f11}}
+}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
 a{color:inherit;text-underline-offset:3px}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+footer a:focus-visible,footer .btn:focus-visible{outline-color:var(--bg)}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 h1,h2,h3{font-family:"Inter Tight",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0}
@@ -38,12 +55,13 @@ p{margin:0 0 12px}
 .brand i{width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 25%,transparent)}
 .brand nav{margin-left:auto;display:flex;gap:18px;font:500 15px Inter,sans-serif}
 .brand nav a{text-decoration:none}
-.brand nav a:hover{color:var(--red)}
+.brand nav a{padding-block:6px}
+.brand nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--red)}
 .top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 48px;align-items:end}
 .lead{font-size:clamp(17px,1.8vw,20px);margin:16px 0 22px;max-width:36em;color:var(--soft)}
 .cta{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;border-radius:4px}
-.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn.main{background:var(--red-fill);border-color:var(--red-fill);color:var(--on-red)}
 .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .figs div{border-top:2px solid var(--ink);padding-top:10px}
@@ -56,10 +74,12 @@ p{margin:0 0 12px}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .svc{border-top:3px solid var(--ink);padding-top:14px}
 .svc p{color:var(--soft);margin-top:8px}
-.svc ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.svc ul:not(.prov){margin:8px 0 0;padding-left:18px;font-size:15px}
 .prov{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
 .prov li{font-size:13px;border:1px solid var(--line);border-radius:4px;padding:2px 8px;background:var(--card)}
 .alt{background:var(--panel)}
+.more{margin-top:24px}
+footer .link{display:inline-block;margin-top:16px;opacity:.8}
 .product{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
 .product .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .product .facts div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
@@ -69,7 +89,7 @@ p{margin:0 0 12px}
 .product li{margin-bottom:6px}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s}
 .step{padding:18px 20px 18px 0;border-top:2px solid var(--ink);position:relative}
-.step::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:800 15px "Inter Tight",sans-serif;margin-bottom:10px}
+.step::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red-fill);color:var(--on-red);font:800 15px "Inter Tight",sans-serif;margin-bottom:10px}
 .step p{color:var(--soft);font-size:15px;margin-top:6px}
 .stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
 .stack span{font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px;background:var(--card)}
@@ -85,7 +105,7 @@ footer .btn{border-color:var(--bg)}
 footer .btn:hover{background:var(--bg);color:var(--ink)}
 footer small{display:block;margin-top:32px;opacity:.65}
 @media(max-width:900px){.top,.product,.founder{grid-template-columns:minmax(0,1fr)}.grid4,.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
-@media(max-width:600px){.brand nav{display:none}.grid4,.steps{grid-template-columns:minmax(0,1fr)}.route{height:430px}.product .facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.brand{flex-wrap:wrap;row-gap:4px}.brand nav{width:100%;margin-left:0;flex-wrap:wrap;gap:0 16px;font-size:14px}.brand nav a{padding-block:11px}.grid4,.steps{grid-template-columns:minmax(0,1fr)}.route{height:430px}.product .facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.pkt{display:none}}
 </style>
 </head>
@@ -97,13 +117,13 @@ footer small{display:block;margin-top:32px;opacity:.65}
   <div class="top">
    <div>
     <h1>O backend que segura o seu negócio em produção.</h1>
-    <p class="lead">Desde outubro de 2021 a Solo Backend projeta, constrói e mantém APIs, integrações de pagamento e sistemas sob medida em Python, Django e AWS, para empresas que não podem parar.</p>
-    <div class="cta"><a class="btn main" href="#contato">Fale sobre o seu projeto</a><a class="btn" href="#produto">Conheça o CRM</a></div>
+    <p class="lead">A Solo Backend projeta, constrói e mantém APIs, integrações de pagamento e sistemas sob medida em Python, Django e AWS, para empresas que não podem parar.</p>
+    <div class="cta"><a class="btn main" href="#contato">Fale sobre o seu projeto</a><a class="btn" href="#produto">CRM para correspondentes</a></div>
    </div>
    <div class="figs">
-    <div><b>2021</b><span>empresa aberta em outubro</span></div>
-    <div><b>17</b><span>anos de experiência do fundador</span></div>
-    <div><b>3</b><span>meios de pagamento integrados: Pix, boleto e cartão</span></div>
+    <div><b>6</b><span>provedores e bancos de pagamento integrados</span></div>
+    <div><b>2009</b><span>o fundador programa desde então</span></div>
+    <div><b>10+</b><span>anos de Python e Django, a maior parte em pagamentos</span></div>
    </div>
   </div>
   <div class="route" id="route" role="img" aria-label="Caminho de uma transação: seu app, API, fila assíncrona, banco de dados e provedores de pagamento"></div>
@@ -136,6 +156,7 @@ footer small{display:block;margin-top:32px;opacity:.65}
     <li>Nada que afeta o histórico é apagado: tudo é versionado</li>
     <li>Sobe na AWS com um comando e desliga fora do expediente para economizar</li>
    </ul>
+   <p class="more"><a class="btn main" href="#contato">Quero ver o CRM funcionando</a></p>
   </div>
   <div class="facts">
    <div><b>6.600+</b><span>testes automatizados no backend</span></div>
@@ -158,6 +179,7 @@ footer small{display:block;margin-top:32px;opacity:.65}
   <div class="stack" aria-label="Tecnologias">
    <span>Python</span><span>Django</span><span>DRF</span><span>FastAPI</span><span>AWS Chalice</span><span>Celery</span><span>RabbitMQ</span><span>SQS e SNS</span><span>PostgreSQL</span><span>MySQL</span><span>DynamoDB</span><span>Redis</span><span>React</span><span>Vue.js</span><span>TypeScript</span><span>Docker</span><span>Terraform</span><span>LangGraph</span><span>MCP</span>
   </div>
+  <p class="more"><a class="btn" href="#contato">Começar pela primeira conversa</a></p>
  </div>
 </section>
 
@@ -182,7 +204,8 @@ footer small{display:block;margin-top:32px;opacity:.65}
  <div class="wrap">
   <h2>Tem um sistema para tirar do papel ou uma integração travada?</h2>
   <p>Conte o que você precisa. A primeira conversa serve para entender o problema e dizer com franqueza se e como a Solo Backend pode ajudar.</p>
-  <div class="cta"><a class="btn" href="https://github.com/nonatin1000">github.com/nonatin1000</a></div>
+  <div class="cta"><a class="btn main" href="https://wa.me/[WHATSAPP]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Solo%20Backend%20e%20quero%20falar%20sobre%20um%20projeto.">Chamar no WhatsApp</a><a class="btn" href="mailto:[E-MAIL]?subject=Projeto%20via%20site">Enviar e-mail</a></div>
+  <a class="link" href="https://github.com/nonatin1000">Ver código no GitHub</a>
   <small>Solo Backend · Picos, PI · desde outubro de 2021</small>
  </div>
 </footer>
