@@ -21,198 +21,253 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23e8251a'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Solo Backend: integrações de pagamento, APIs e sistemas na AWS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"Solo Backend","url":"https://solobackend.com.br/","image":"https://solobackend.com.br/og.png","foundingDate":"2021-10","description":"APIs, integrações de pagamento e sistemas sob medida em Python, Django e AWS, e um CRM para correspondentes bancários.","email":"nrdesales@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Picos","addressRegion":"PI","addressCountry":"BR"},"founder":{"@type":"Person","name":"Nonato Sales","sameAs":["https://github.com/nonatin1000"]},"knowsAbout":["Python","Django","AWS","Pix","Boleto","Integração de pagamentos","CRM para correspondentes bancários"]}
+</script>
 <style>
 /* VOICE work: empresa de engenharia backend falando com quem contrata
    IDEA painel de controle de um sistema em produção: o caminho de uma transação, estação por estação
    PICTURE a rota de uma requisição (app → API → fila → banco → Pix/boleto/cartão) com um pacote percorrendo
    COLOUR painel aço #d5dbe0, preto, branco, vermelho de alarme #e8251a; à noite #16191c
-   TYPE Inter Tight 800 + Inter
+          vermelho cheio só para ação e alarme: botão principal, pacote e destino "Pagamento"
+   TYPE Inter Tight 800 + Inter, hospedadas no próprio site (fonts/, licença OFL)
+        escala: 13 etiqueta · 15 secundário · 17 corpo · 22 h3 · 28 · 44 h2 · 72 h1
+   SPACE 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96
    LAYOUT laptop: título e chamada à esquerda, números à direita, rota inteira abaixo; celular: título, rota vertical, botões */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0d0f11,#eef1f3);--soft:light-dark(#4a5259,#a7b0b8);--line:light-dark(#c3cbd2,#343b42);--red:light-dark(#e8251a,#ff4b3e);--card:light-dark(#ffffff,#1c2024);--red-fill:light-dark(#d42018,#ff4b3e);--on-red:light-dark(#ffffff,#0d0f11)}
+@font-face{font-family:"Inter Tight";src:url(/fonts/inter-tight-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(/fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0d0f11,#eef1f3);--soft:light-dark(#4a5259,#a7b0b8);--line:light-dark(#c3cbd2,#343b42);--tag-line:light-dark(#8d97a0,#66717b);--red:light-dark(#e8251a,#ff4b3e);--card:light-dark(#ffffff,#1c2024);--red-fill:light-dark(#d42018,#ff4b3e);--on-red:light-dark(#ffffff,#0d0f11)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* cores de reserva para navegadores sem light-dark() (Safari antes do 17.5) */
 @supports not (color:light-dark(#000,#fff)){
- :root{--bg:#fff;--panel:#d5dbe0;--ink:#0d0f11;--soft:#4a5259;--line:#c3cbd2;--red:#e8251a;--card:#fff;--red-fill:#d42018;--on-red:#fff}
- @media(prefers-color-scheme:dark){:root{--bg:#16191c;--panel:#22272c;--ink:#eef1f3;--soft:#a7b0b8;--line:#343b42;--red:#ff4b3e;--card:#1c2024;--red-fill:#ff4b3e;--on-red:#0d0f11}}
+ :root{--bg:#fff;--panel:#d5dbe0;--ink:#0d0f11;--soft:#4a5259;--line:#c3cbd2;--tag-line:#8d97a0;--red:#e8251a;--card:#fff;--red-fill:#d42018;--on-red:#fff}
+ @media(prefers-color-scheme:dark){:root{--bg:#16191c;--panel:#22272c;--ink:#eef1f3;--soft:#a7b0b8;--line:#343b42;--tag-line:#66717b;--red:#ff4b3e;--card:#1c2024;--red-fill:#ff4b3e;--on-red:#0d0f11}}
 }
-*{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
 a{color:inherit;text-underline-offset:3px}
 a:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
-footer a:focus-visible,footer .btn:focus-visible{outline-color:var(--bg)}
-.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.dark a:focus-visible,.dark .btn:focus-visible{outline-color:#eef1f3}
+.skip{position:absolute;left:8px;top:-80px;z-index:9;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:4px;font-weight:600;text-decoration:none}
+.skip:focus{top:8px}
+.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 h1,h2,h3{font-family:"Inter Tight",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0}
 h1{font-size:clamp(40px,6vw,72px);max-width:13em}
-h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:24px;max-width:22em}
-h3{font-size:21px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:32px;max-width:22em}
+h3{font-size:22px;font-weight:700;letter-spacing:-.01em}
 p{margin:0 0 12px}
-.hero{background:var(--panel);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
-.brand{display:flex;align-items:center;gap:10px;font:800 20px "Inter Tight",sans-serif;margin-bottom:clamp(24px,4vw,48px)}
+.hero{background:var(--panel)}
+.site-top{background:var(--panel);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,4vw,48px));padding-bottom:0}
+.hero-main{padding-top:clamp(24px,4vw,48px)}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px "Inter Tight",sans-serif}
+.brand>a{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand i{width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 25%,transparent)}
-.brand nav{margin-left:auto;display:flex;gap:18px;font:500 15px Inter,sans-serif}
-.brand nav a{text-decoration:none}
-.brand nav a{padding-block:6px}
+.brand nav{margin-left:auto;display:flex;gap:18px;font:400 15px Inter,sans-serif}
+.brand nav a{text-decoration:none;padding-block:6px}
 .brand nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--red)}
-.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 48px;align-items:end}
-.lead{font-size:clamp(17px,1.8vw,20px);margin:16px 0 22px;max-width:36em;color:var(--soft)}
-.cta{display:flex;flex-wrap:wrap;gap:10px}
-.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;border-radius:4px}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px 48px;align-items:end}
+.lead{font-size:clamp(17px,1.8vw,20px);margin:16px 0 24px;max-width:36em;color:var(--soft)}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:16px;border-radius:4px}
 .btn.main{background:var(--red-fill);border-color:var(--red-fill);color:var(--on-red)}
 .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.figs div{border-top:2px solid var(--ink);padding-top:10px}
-.figs b{display:block;font:800 clamp(34px,4.2vw,52px)/1 "Inter Tight",sans-serif}
-.figs span{font-size:14px;color:var(--soft)}
-.route{position:relative;height:250px;margin-top:clamp(28px,4vw,44px);background:var(--card);border:1px solid var(--line);border-radius:6px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}
+.figs div{border-top:2px solid var(--ink);padding-top:12px}
+.figs dd{margin:0}
+.figs b{display:block;font:800 clamp(34px,4.2vw,48px)/1 "Inter Tight",sans-serif}
+.figs span{display:block;font-size:15px;color:var(--soft);margin-top:4px}
+.route{position:relative;height:250px;margin-top:clamp(32px,4vw,48px);background:var(--card);border:1px solid var(--line);border-radius:6px}
 .route svg{position:absolute;inset:0;width:100%;height:100%}
 .route svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px}
-.cap{font-size:14px;color:var(--soft);margin-top:10px}
-.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.svc{border-top:3px solid var(--ink);padding-top:14px}
-.svc p{color:var(--soft);margin-top:8px}
-.svc ul:not(.prov){margin:8px 0 0;padding-left:18px;font-size:15px}
-.prov{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
-.prov li{font-size:13px;border:1px solid var(--line);border-radius:4px;padding:2px 8px;background:var(--card)}
+.route .fallback{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center;font-weight:600}
+.cap{font-size:15px;color:var(--soft);margin-top:12px}
+.services{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:32px 24px}
+.svc{border-top:3px solid var(--ink);padding-top:16px}
+.svc p{color:var(--soft);margin-top:8px;max-width:34ch}
+.svc .when{color:var(--ink);font-size:15px;font-style:italic;margin-top:12px}
+.tags-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px 32px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line)}
+.label{display:block;font:600 13px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin-bottom:12px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.tag{display:inline-flex;align-items:center;min-height:28px;font:400 13px/1 Inter,sans-serif;padding:6px 10px;border:1px solid var(--tag-line);border-radius:4px;background:var(--card)}
 .alt{background:var(--panel)}
-.more{margin-top:24px}
-footer .link{display:inline-block;margin-top:16px;opacity:.8}
-.product{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
-.product .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.product .facts div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
-.product .facts b{display:block;font:800 36px/1 "Inter Tight",sans-serif;color:var(--red)}
-.product .facts span{font-size:14px;color:var(--soft)}
-.product ul{padding-left:18px;margin:12px 0 0}
-.product li{margin-bottom:6px}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s}
-.step{padding:18px 20px 18px 0;border-top:2px solid var(--ink);position:relative}
-.step::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red-fill);color:var(--on-red);font:800 15px "Inter Tight",sans-serif;margin-bottom:10px}
-.step p{color:var(--soft);font-size:15px;margin-top:6px}
-.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
-.stack span{font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px;background:var(--card)}
-.founder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;align-items:start}
+.more{margin-top:32px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;counter-reset:s}
+.step{padding:16px 0 0;border-top:2px solid var(--ink)}
+.step::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:800 15px "Inter Tight",sans-serif;margin-bottom:12px}
+.step p{color:var(--soft);font-size:15px;margin-top:8px;max-width:34ch}
+.stack-title{margin-top:64px;margin-bottom:24px}
+.stack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.founder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:48px;align-items:start}
 .founder .who{font:800 28px/1.1 "Inter Tight",sans-serif}
-.founder dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0}
+.founder dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px;margin:0}
 .founder dt{font-weight:600;white-space:nowrap}
 .founder dd{margin:0;color:var(--soft)}
-footer{background:var(--ink);color:var(--bg)}
-footer h2{color:var(--bg)}
-footer p{opacity:.8;max-width:38em}
-footer .btn{border-color:var(--bg)}
-footer .btn:hover{background:var(--bg);color:var(--ink)}
-footer small{display:block;margin-top:32px;opacity:.65}
-@media(max-width:900px){.top,.product,.founder{grid-template-columns:minmax(0,1fr)}.grid4,.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
-@media(max-width:600px){.brand{flex-wrap:wrap;row-gap:4px}.brand nav{width:100%;margin-left:0;flex-wrap:wrap;gap:0 16px;font-size:14px}.brand nav a{padding-block:11px}.grid4,.steps{grid-template-columns:minmax(0,1fr)}.route{height:430px}.product .facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.product{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px;align-items:start}
+.kicker{display:block;font:600 13px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin-bottom:12px}
+.product ul{padding-left:20px;margin:16px 0 0}
+.product li{margin-bottom:8px}
+.facts{display:grid;gap:16px}
+.facts div{background:var(--card);border:1px solid var(--tag-line);border-radius:6px;padding:24px}
+.facts b{display:block;font:800 40px/1 "Inter Tight",sans-serif;margin-bottom:8px}
+.facts b::before{content:"";display:block;width:24px;height:3px;background:var(--red);margin-bottom:12px}
+.facts span{font-size:15px;color:var(--soft)}
+.dark{background:#0d0f11;color:#eef1f3}
+.dark h2{color:#eef1f3}
+.dark p{opacity:.85;max-width:38em}
+.dark .btn{border-color:#eef1f3}
+.dark .btn.main{border-color:var(--red-fill)}
+.dark .btn:hover{background:#eef1f3;border-color:#eef1f3;color:#0d0f11}
+.dark .link{display:inline-block;margin-top:16px;opacity:.85}
+footer.dark{padding-top:0}
+footer small{display:block;opacity:.7;font-size:13px}
+@media(prefers-color-scheme:dark){#contato{border-top:1px solid #343b42}}
+@media(max-width:900px){.top,.product,.founder,.tags-band{grid-template-columns:minmax(0,1fr)}.steps,.stack{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .brand{flex-wrap:wrap;row-gap:4px}.brand nav{width:100%;margin-left:0;flex-wrap:wrap;gap:0 16px;font-size:14px}.brand nav a{padding-block:11px}
+ .steps,.stack{grid-template-columns:minmax(0,1fr)}
+ .route{height:340px}
+ .figs{grid-template-columns:auto minmax(0,1fr);gap:0 16px;align-items:baseline}
+ .figs div{display:contents}
+ .figs b{font-size:32px;border-top:1px solid var(--line);padding:12px 0}
+ .figs dd{border-top:1px solid var(--line);padding:12px 0;align-self:stretch;display:flex;align-items:center}
+ .figs span{margin:0}
+ .founder dl{grid-template-columns:minmax(0,1fr);gap:4px}
+ .founder dt{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+ .founder dd{margin-bottom:16px;color:var(--ink)}
+ .dark .cta .btn{width:100%;justify-content:center}
+}
 @media(prefers-reduced-motion:reduce){.pkt{display:none}}
 </style>
 </head>
 <body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
-<header class="band hero">
+<header class="band site-top">
+ <div class="wrap brand"><a href="/"><i aria-hidden="true"></i>Solo Backend</a><nav aria-label="Principal"><a href="#servicos">Serviços</a><a href="#como">Como funciona</a><a href="#sobre">Sobre</a><a href="#produto">CRM</a><a href="#contato">Contato</a></nav></div>
+</header>
+
+<main id="conteudo">
+<section class="band hero hero-main" aria-labelledby="t-hero">
  <div class="wrap">
-  <div class="brand"><i></i>Solo Backend<nav><a href="#servicos">Serviços</a><a href="#produto">Produto</a><a href="#como">Como trabalhamos</a><a href="#contato">Contato</a></nav></div>
   <div class="top">
    <div>
-    <h1>O backend que segura o seu negócio em produção.</h1>
+    <h1 id="t-hero">O backend que segura o seu negócio em produção.</h1>
     <p class="lead">A Solo Backend projeta, constrói e mantém APIs, integrações de pagamento e sistemas sob medida em Python, Django e AWS, para empresas que não podem parar.</p>
     <div class="cta"><a class="btn main" href="#contato">Fale sobre o seu projeto</a><a class="btn" href="#produto">CRM para correspondentes</a></div>
    </div>
-   <div class="figs">
-    <div><b>6</b><span>provedores e bancos de pagamento integrados</span></div>
-    <div><b>2009</b><span>o fundador programa desde então</span></div>
-    <div><b>10+</b><span>anos de Python e Django, a maior parte em pagamentos</span></div>
-   </div>
+   <dl class="figs">
+    <div><dt><b>6</b></dt><dd><span>provedores e bancos de pagamento integrados</span></dd></div>
+    <div><dt><b>2009</b></dt><dd><span>o fundador programa desde então</span></dd></div>
+    <div><dt><b>10+</b></dt><dd><span>anos de Python e Django, a maior parte em pagamentos</span></dd></div>
+   </dl>
   </div>
-  <div class="route" id="route" role="img" aria-label="Caminho de uma transação: seu app, API, fila assíncrona, banco de dados e provedores de pagamento"></div>
-  <p class="cap">O caminho de uma transação que construímos de ponta a ponta: cada estação testada, monitorada e pronta para crescer.</p>
+  <div class="route" id="route" role="img" aria-label="Caminho de uma transação: seu app, API, fila assíncrona, banco de dados e provedores de pagamento"><p class="fallback">Seu app → API → Fila → Banco → Pagamento</p></div>
+  <p class="cap">O caminho de uma transação que a Solo Backend constrói de ponta a ponta: cada estação testada, monitorada e pronta para crescer.</p>
  </div>
-</header>
+</section>
 
-<section class="band" id="servicos">
+<section class="band" id="servicos" aria-labelledby="t-servicos">
  <div class="wrap">
-  <h2>O que a Solo Backend entrega</h2>
-  <div class="grid4">
-   <div class="svc"><h3>Pagamentos e finanças</h3><p>Integrações de cartão, Pix e boleto, antifraude, webhooks de vários provedores, conciliação automática e extratos bancários.</p>
-    <ul class="prov" aria-label="Provedores e bancos integrados"><li>Mercado Pago</li><li>PagSeguro</li><li>Getnet</li><li>Pagar.me</li><li>Santander</li><li>Banco do Brasil</li></ul></div>
-   <div class="svc"><h3>APIs e microsserviços</h3><p>APIs REST documentadas, processamento assíncrono com filas e serviços que escalam sem reescrever tudo.</p></div>
-   <div class="svc"><h3>Sistemas sob medida</h3><p>SaaS multiempresa, painéis administrativos, relatórios e automações, do desenho do banco à tela.</p></div>
-   <div class="svc"><h3>Nuvem AWS e IA aplicada</h3><p>Arquiteturas serverless e infraestrutura completa na AWS, descritas em Terraform: funções, contêineres com ECS e Kubernetes, filas, banco, e-mail, segredos, servidores, DNS, certificados e backups, com pipelines de CI/CD do commit ao deploy. Também agentes de IA e servidores MCP ligados aos seus sistemas.</p>
-    <ul class="prov" aria-label="Serviços de nuvem que usamos em produção"><li>Lambda</li><li>Chalice</li><li>ECS</li><li>Kubernetes</li><li>DynamoDB</li><li>SQS</li><li>SNS</li><li>SES</li><li>S3</li><li>EC2</li><li>Secrets Manager</li><li>Route 53</li><li>CloudWatch</li><li>X-Ray</li><li>Terraform</li></ul></div>
+  <h2 id="t-servicos">O que a Solo Backend entrega</h2>
+  <div class="services">
+   <div class="svc"><h3>Pagamentos e finanças</h3><p>Cartão, Pix e boleto com antifraude, webhooks de vários provedores, conciliação automática e extratos bancários.</p><p class="when">Para quando o checkout precisa aceitar Pix e cartão, ou a conciliação ainda é manual.</p></div>
+   <div class="svc"><h3>APIs e microsserviços</h3><p>APIs REST documentadas, processamento assíncrono com filas e serviços que escalam sem reescrever tudo.</p><p class="when">Para quando o sistema cresceu e a API ou o processamento virou gargalo.</p></div>
+   <div class="svc"><h3>Sistemas sob medida</h3><p>SaaS multiempresa, painéis administrativos, relatórios e automações, do desenho do banco à tela.</p><p class="when">Para quando a planilha ou o sistema de prateleira não dá mais conta do processo.</p></div>
+   <div class="svc"><h3>Nuvem AWS</h3><p>Infraestrutura na AWS descrita em Terraform, serverless ou em contêineres, com CI/CD do commit à produção, monitoramento e backups.</p><p class="when">Para quando a infraestrutura precisa ser reproduzível, segura e barata de manter.</p></div>
+   <div class="svc"><h3>IA aplicada</h3><p>Agentes de IA e servidores MCP ligados aos sistemas que você já tem.</p><p class="when">Para quando a equipe quer usar IA com os dados e as ferramentas da própria empresa.</p></div>
+  </div>
+  <div class="tags-band">
+   <div><span class="label" id="l-pag">Pagamentos integrados</span>
+    <ul class="tags" aria-labelledby="l-pag"><li class="tag">Mercado Pago</li><li class="tag">PagSeguro</li><li class="tag">Getnet</li><li class="tag">Pagar.me</li><li class="tag">Santander</li><li class="tag">Banco do Brasil</li></ul></div>
+   <div><span class="label" id="l-aws">AWS em produção</span>
+    <ul class="tags" aria-labelledby="l-aws"><li class="tag">Lambda</li><li class="tag">Chalice</li><li class="tag">ECS</li><li class="tag">Kubernetes</li><li class="tag">DynamoDB</li><li class="tag">SQS</li><li class="tag">SNS</li><li class="tag">SES</li><li class="tag">S3</li><li class="tag">EC2</li><li class="tag">Secrets Manager</li><li class="tag">Route 53</li><li class="tag">CloudWatch</li><li class="tag">X-Ray</li><li class="tag">Terraform</li></ul></div>
   </div>
  </div>
 </section>
 
-<section class="band alt" id="produto">
- <div class="wrap product">
-  <div>
-   <h2>Produto: CRM para correspondentes bancários</h2>
-   <p>Um sistema completo para correspondentes: digitação de propostas, comissões, faturamento, campanhas, mailing, metas e painéis. Cada empresa tem a sua base isolada, e cada regra financeira é calculada com precisão de centavos e fica registrada para auditoria.</p>
-   <ul>
-    <li>Uma base de dados separada por empresa, com subdomínio próprio</li>
-    <li>Comissões, estornos e conciliação de notas com trilha de auditoria</li>
-    <li>Nada que afeta o histórico é apagado: tudo é versionado</li>
-    <li>Sobe na AWS com um comando e desliga fora do expediente para economizar</li>
-   </ul>
-   <p class="more"><a class="btn main" href="#contato">Quero ver o CRM funcionando</a></p>
-  </div>
-  <div class="facts">
-   <div><b>6.600+</b><span>testes automatizados no backend</span></div>
-   <div><b>984</b><span>testes no frontend</span></div>
-   <div><b>23</b><span>módulos de negócio</span></div>
-   <div><b>95%+</b><span>score de mutação em cada regra de comissão</span></div>
-  </div>
- </div>
-</section>
-
-<section class="band" id="como">
+<section class="band alt" id="como" aria-labelledby="t-como">
  <div class="wrap">
-  <h2>Como trabalhamos</h2>
+  <h2 id="t-como">Como funciona um projeto</h2>
   <div class="steps">
    <div class="step"><h3>Entender</h3><p>Conversa sobre o problema, as regras do negócio e o que já existe. Nada de regra inventada: o que não está claro vira pergunta.</p></div>
    <div class="step"><h3>Especificar</h3><p>Escopo escrito com critérios de aceite, decisões registradas e estimativa antes de começar.</p></div>
    <div class="step"><h3>Construir</h3><p>Entregas pequenas, cada uma com testes, revisão e documentação. Você acompanha cada etapa.</p></div>
    <div class="step"><h3>Operar</h3><p>Deploy, monitoramento e manutenção. O sistema continua sendo cuidado depois de entrar no ar.</p></div>
   </div>
-  <div class="stack" aria-label="Tecnologias">
-   <span>Python</span><span>Django</span><span>DRF</span><span>FastAPI</span><span>AWS Chalice</span><span>Celery</span><span>RabbitMQ</span><span>SQS e SNS</span><span>PostgreSQL</span><span>MySQL</span><span>DynamoDB</span><span>Redis</span><span>React</span><span>Vue.js</span><span>TypeScript</span><span>Docker</span><span>Terraform</span><span>LangGraph</span><span>MCP</span>
+  <h3 class="stack-title">Stack</h3>
+  <div class="stack">
+   <div><span class="label" id="s-back">Backend</span><ul class="tags" aria-labelledby="s-back"><li class="tag">Python</li><li class="tag">Django</li><li class="tag">DRF</li><li class="tag">FastAPI</li><li class="tag">AWS Chalice</li></ul></div>
+   <div><span class="label" id="s-dados">Dados e filas</span><ul class="tags" aria-labelledby="s-dados"><li class="tag">PostgreSQL</li><li class="tag">MySQL</li><li class="tag">DynamoDB</li><li class="tag">Redis</li><li class="tag">Celery</li><li class="tag">RabbitMQ</li><li class="tag">SQS e SNS</li></ul></div>
+   <div><span class="label" id="s-front">Frontend</span><ul class="tags" aria-labelledby="s-front"><li class="tag">React</li><li class="tag">Vue.js</li><li class="tag">TypeScript</li></ul></div>
+   <div><span class="label" id="s-infra">Infra e IA</span><ul class="tags" aria-labelledby="s-infra"><li class="tag">Docker</li><li class="tag">Terraform</li><li class="tag">LangGraph</li><li class="tag">MCP</li></ul></div>
   </div>
   <p class="more"><a class="btn" href="#contato">Começar pela primeira conversa</a></p>
  </div>
 </section>
 
-<section class="band alt">
+<section class="band" id="sobre" aria-labelledby="t-sobre">
  <div class="wrap founder">
   <div>
-   <h2>Quem está por trás</h2>
+   <h2 id="t-sobre">Quem está por trás</h2>
    <p class="who">Nonato Sales</p>
    <p>Fundador e engenheiro responsável. Programa desde 2009 e trabalha com Python e Django há mais de uma década, a maior parte em pagamentos e serviços financeiros.</p>
-   <p><a href="https://github.com/nonatin1000">github.com/nonatin1000</a></p>
+   <p><a href="https://github.com/nonatin1000" rel="me">github.com/nonatin1000</a></p>
   </div>
   <dl>
    <dt>Formação</dt><dd>Bacharel em Ciência da Computação, especialista em Banco de Dados, mestre em Engenharia Elétrica (UFPI) e pós em Engenharia de IA Aplicada em curso</dd>
-   <dt>Pagamentos</dt><dd>Integrações de cartão, Pix, boleto e antifraude com Mercado Pago, PagSeguro, Getnet, Pagar.me, Santander e Banco do Brasil; webhooks, conciliação e extratos</dd>
-   <dt>Nuvem</dt><dd>Ampla experiência na AWS em produção: serverless com Lambda e Chalice, contêineres no ECS e em Kubernetes, DynamoDB, SQS, SNS, S3, SES, Secrets Manager, CloudWatch, X-Ray e pipelines de CI/CD; infraestrutura como código com Terraform, de rede (VPC), servidores EC2 e DNS no Route 53 a certificados HTTPS e backups</dd>
+   <dt>Pagamentos</dt><dd>Mais de uma década em cartão, Pix, boleto, antifraude e conciliação</dd>
+   <dt>Nuvem</dt><dd>AWS em produção, de serverless a Kubernetes, com infraestrutura como código em Terraform</dd>
    <dt>Pesquisa</dt><dd>Visão computacional aplicada à saúde: quantificação do glaucoma com redes generativas</dd>
   </dl>
  </div>
 </section>
 
-<footer class="band" id="contato">
+<section class="band alt" id="produto" aria-labelledby="t-produto">
+ <div class="wrap product">
+  <div>
+   <span class="kicker">Produto próprio</span>
+   <h2 id="t-produto">CRM para correspondentes bancários</h2>
+   <p>Propostas, comissões e faturamento do seu correspondente em um só sistema, com cada centavo calculado e registrado. Feito por quem trabalha com pagamentos e serviços financeiros há mais de uma década.</p>
+   <ul>
+    <li>Comissão certa, sem planilha: cada regra é calculada ao centavo e fica registrada para auditoria.</li>
+    <li>Estornos e conciliação de notas com trilha de auditoria.</li>
+    <li>Nada que afeta o histórico é apagado: tudo é versionado.</li>
+    <li>Seus dados em base própria, separada das outras empresas, com endereço próprio.</li>
+    <li>Da operação à gestão: digitação de propostas, campanhas, mailing, metas e painéis.</li>
+   </ul>
+   <p class="more"><a class="btn main" href="https://wa.me/5589999305127?text=Quero%20conhecer%20o%20CRM%20para%20correspondentes%20banc%C3%A1rios.">Quero ver o CRM funcionando</a></p>
+  </div>
+  <div>
+   <span class="kicker">Por baixo do capô</span>
+   <div class="facts">
+    <div><b>6.600+</b><span>testes automatizados verificam o sistema a cada mudança</span></div>
+    <div><b>95%+</b><span>de score de mutação: se uma regra de comissão quebrar, os testes percebem</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="contato" aria-labelledby="t-contato">
  <div class="wrap">
-  <h2>Tem um sistema para tirar do papel ou uma integração travada?</h2>
+  <h2 id="t-contato">Tem um sistema para tirar do papel ou uma integração travada?</h2>
   <p>Conte o que você precisa. A primeira conversa serve para entender o problema e dizer com franqueza se e como a Solo Backend pode ajudar.</p>
   <div class="cta"><a class="btn main" href="https://wa.me/5589999305127?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Solo%20Backend%20e%20quero%20falar%20sobre%20um%20projeto.">Chamar no WhatsApp</a><a class="btn" href="mailto:nrdesales@gmail.com?subject=Projeto%20via%20site">Enviar e-mail</a></div>
-  <a class="link" href="https://github.com/nonatin1000">Ver código no GitHub</a>
-  <small>Solo Backend · Picos, PI · desde outubro de 2021</small>
+  <a class="link" href="https://github.com/nonatin1000" rel="me">Ver código no GitHub</a>
  </div>
+</section>
+</main>
+
+<footer class="band dark">
+ <div class="wrap"><small>Solo Backend · Picos, PI · desde outubro de 2021</small></div>
 </footer>
 
 <script>
 {
 const host = document.getElementById("route");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const st = [
  {t:"Seu app ou site", s:"web e mobile"},
  {t:"API", s:"Django · FastAPI"},
@@ -222,7 +277,7 @@ const st = [
 ];
 const draw = () => {
  const W = host.clientWidth, H = host.clientHeight, vert = W < 560;
- const m = vert ? {t:48, b:48, x:W * 0.28} : {l:90, r:90, y:H * 0.48};
+ const m = vert ? {t:44, b:44, x:W * 0.28} : {l:90, r:90, y:H * 0.48};
  const pts = st.map((_, i) => vert
   ? [m.x, m.t + i * (H - m.t - m.b) / (st.length - 1)]
   : [m.l + i * (W - m.l - m.r) / (st.length - 1), m.y]);
@@ -242,17 +297,25 @@ const draw = () => {
    ? `<text x="${mx - 14}" y="${my + 5}" text-anchor="end" font-size="13" fill="var(--soft)">${lbl}</text>`
    : `<text x="${mx}" y="${my - 12}" text-anchor="middle" font-size="13" fill="var(--soft)">${lbl}</text>`;
  }).join("");
+ const pkt = still ? "" : `<rect class="pkt" width="16" height="12" x="-8" y="-6" rx="2" fill="var(--red)">
+   <animateMotion dur="5s" repeatCount="indefinite" path="${path}" rotate="auto"/>
+  </rect>`;
  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
   <path d="${path}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>
   <path d="${path}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
-  ${ticks}${nodes}
-  <rect class="pkt" width="16" height="12" x="-8" y="-6" rx="2" fill="var(--red)">
-   <animateMotion dur="5s" repeatCount="indefinite" path="${path}" rotate="auto"/>
-  </rect>
+  ${ticks}${nodes}${pkt}
  </svg>`;
 };
-const ro = new ResizeObserver(draw);
-ro.observe(host);
+let lw = 0, lh = 0, raf = 0;
+new ResizeObserver(() => {
+ const w = host.clientWidth, h = host.clientHeight;
+ if (w === lw && h === lh) return;
+ lw = w; lh = h; cancelAnimationFrame(raf); raf = requestAnimationFrame(draw);
+}).observe(host);
+new IntersectionObserver(([e]) => {
+ const svg = host.querySelector("svg");
+ if (svg) e.isIntersecting ? svg.unpauseAnimations() : svg.pauseAnimations();
+}).observe(host);
 }
 </script>
 </body>
