@@ -38,7 +38,7 @@
    LAYOUT laptop: título e chamada à esquerda, números à direita, rota inteira abaixo; celular: título, rota vertical, botões */
 @font-face{font-family:"Inter Tight";src:url(/fonts/inter-tight-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:Inter;src:url(/fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0d0f11,#eef1f3);--soft:light-dark(#4a5259,#a7b0b8);--line:light-dark(#c3cbd2,#343b42);--tag-line:light-dark(#8d97a0,#66717b);--red:light-dark(#e8251a,#ff4b3e);--card:light-dark(#ffffff,#1c2024);--red-fill:light-dark(#d42018,#ff4b3e);--on-red:light-dark(#ffffff,#0d0f11)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0d0f11,#eef1f3);--soft:light-dark(#4a5259,#a7b0b8);--line:light-dark(#c3cbd2,#343b42);--tag-line:light-dark(#8d97a0,#66717b);--red:light-dark(#e8251a,#ff4b3e);--card:light-dark(#ffffff,#1c2024);--red-fill:light-dark(#d42018,#ff4b3e);--on-red:light-dark(#ffffff,#0d0f11);--night:#0d0f11;--on-night:#eef1f3;--night-line:#343b42}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* cores de reserva para navegadores sem light-dark() (Safari antes do 17.5) */
 @supports not (color:light-dark(#000,#fff)){
@@ -46,15 +46,18 @@
  @media(prefers-color-scheme:dark){:root{--bg:#16191c;--panel:#22272c;--ink:#eef1f3;--soft:#a7b0b8;--line:#343b42;--tag-line:#66717b;--red:#ff4b3e;--card:#1c2024;--red-fill:#ff4b3e;--on-red:#0d0f11}}
 }
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0;accent-color:var(--red);caret-color:var(--red);scrollbar-color:var(--tag-line) var(--bg)}
+::selection{background:var(--red-fill);color:var(--on-red)}
+li::marker{color:var(--soft)}
+p,li{text-wrap:pretty}
 a{color:inherit;text-underline-offset:3px}
 a:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
-.dark a:focus-visible,.dark .btn:focus-visible{outline-color:#eef1f3}
+.dark a:focus-visible,.dark .btn:focus-visible{outline-color:var(--on-night)}
 .skip{position:absolute;left:8px;top:-80px;z-index:9;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:4px;font-weight:600;text-decoration:none}
 .skip:focus{top:8px}
 .band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-h1,h2,h3{font-family:"Inter Tight",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1,h2,h3{font-family:"Inter Tight",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h1{font-size:clamp(40px,6vw,72px);max-width:13em}
 h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:32px;max-width:22em}
 h3{font-size:22px;font-weight:700;letter-spacing:-.01em}
@@ -71,13 +74,14 @@ p{margin:0 0 12px}
 .top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px 48px;align-items:end}
 .lead{font-size:clamp(17px,1.8vw,20px);margin:16px 0 24px;max-width:36em;color:var(--soft)}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:16px;border-radius:4px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:16px;border-radius:4px;transition:background-color .15s cubic-bezier(.16,1,.3,1),color .15s cubic-bezier(.16,1,.3,1),border-color .15s cubic-bezier(.16,1,.3,1)}
 .btn.main{background:var(--red-fill);border-color:var(--red-fill);color:var(--on-red)}
 .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:active{transform:translateY(1px)}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}
 .figs div{border-top:2px solid var(--ink);padding-top:12px}
 .figs dd{margin:0}
-.figs b{display:block;font:800 clamp(34px,4.2vw,48px)/1 "Inter Tight",sans-serif}
+.figs b{display:block;font:800 clamp(34px,4.2vw,48px)/1 "Inter Tight",sans-serif;font-variant-numeric:lining-nums tabular-nums}
 .figs span{display:block;font-size:15px;color:var(--soft);margin-top:4px}
 .route{position:relative;height:250px;margin-top:clamp(32px,4vw,48px);background:var(--card);border:1px solid var(--line);border-radius:6px}
 .route svg{position:absolute;inset:0;width:100%;height:100%}
@@ -85,7 +89,7 @@ p{margin:0 0 12px}
 .route .fallback{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center;font-weight:600}
 .cap{font-size:15px;color:var(--soft);margin-top:12px}
 .services{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:32px 24px}
-.svc{border-top:3px solid var(--ink);padding-top:16px}
+.svc{border-top:2px solid var(--ink);padding-top:16px}
 .svc p{color:var(--soft);margin-top:8px;max-width:34ch}
 .svc .when{color:var(--ink);font-size:15px;font-style:italic;margin-top:12px}
 .tags-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px 32px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line)}
@@ -106,24 +110,23 @@ p{margin:0 0 12px}
 .founder dt{font-weight:600;white-space:nowrap}
 .founder dd{margin:0;color:var(--soft)}
 .product{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px;align-items:start}
-.kicker{display:block;font:600 13px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin-bottom:12px}
+.product>div>p,.product ul{max-width:62ch}
 .product ul{padding-left:20px;margin:16px 0 0}
 .product li{margin-bottom:8px}
-.facts{display:grid;gap:16px}
-.facts div{background:var(--card);border:1px solid var(--tag-line);border-radius:6px;padding:24px}
-.facts b{display:block;font:800 40px/1 "Inter Tight",sans-serif;margin-bottom:8px}
-.facts b::before{content:"";display:block;width:24px;height:3px;background:var(--red);margin-bottom:12px}
-.facts span{font-size:15px;color:var(--soft)}
-.dark{background:#0d0f11;color:#eef1f3}
-.dark h2{color:#eef1f3}
+.facts{display:grid;gap:24px}
+.facts div{border-top:2px solid var(--ink);padding-top:12px}
+.facts b{display:block;font:800 clamp(34px,4.2vw,48px)/1 "Inter Tight",sans-serif;font-variant-numeric:lining-nums tabular-nums;margin-bottom:8px}
+.facts span{display:block;font-size:15px;color:var(--soft);max-width:30ch}
+.dark{background:var(--night);color:var(--on-night)}
+.dark h2{color:var(--on-night)}
 .dark p{opacity:.85;max-width:38em}
-.dark .btn{border-color:#eef1f3}
+.dark .btn{border-color:var(--on-night)}
 .dark .btn.main{border-color:var(--red-fill)}
-.dark .btn:hover{background:#eef1f3;border-color:#eef1f3;color:#0d0f11}
+.dark .btn:hover{background:var(--on-night);border-color:var(--on-night);color:var(--night)}
 .dark .link{display:inline-block;margin-top:16px;opacity:.85}
 footer.dark{padding-top:0}
 footer small{display:block;opacity:.7;font-size:13px}
-@media(prefers-color-scheme:dark){#contato{border-top:1px solid #343b42}}
+@media(prefers-color-scheme:dark){#contato{border-top:1px solid var(--night-line)}}
 @media(max-width:900px){.top,.product,.founder,.tags-band{grid-template-columns:minmax(0,1fr)}.steps,.stack{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
  .brand{flex-wrap:wrap;row-gap:4px}.brand nav{width:100%;margin-left:0;flex-wrap:wrap;gap:0 16px;font-size:14px}.brand nav a{padding-block:11px}
@@ -139,7 +142,7 @@ footer small{display:block;opacity:.7;font-size:13px}
  .founder dd{margin-bottom:16px;color:var(--ink)}
  .dark .cta .btn{width:100%;justify-content:center}
 }
-@media(prefers-reduced-motion:reduce){.pkt{display:none}}
+@media(prefers-reduced-motion:reduce){.pkt{display:none}.btn{transition:none}.btn:active{transform:none}}
 </style>
 </head>
 <body>
@@ -156,7 +159,7 @@ footer small{display:block;opacity:.7;font-size:13px}
    <div>
     <h1 id="t-hero">O backend que segura o seu negócio em produção.</h1>
     <p class="lead">A Solo Backend projeta, constrói e mantém APIs, integrações de pagamento e sistemas sob medida em Python, Django e AWS, para empresas que não podem parar.</p>
-    <div class="cta"><a class="btn main" href="#contato">Fale sobre o seu projeto</a><a class="btn" href="#produto">CRM para correspondentes</a></div>
+    <div class="cta"><a class="btn main" href="https://wa.me/5589999305127?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Solo%20Backend%20e%20quero%20falar%20sobre%20um%20projeto.">Fale sobre o seu projeto</a><a class="btn" href="#produto">CRM para correspondentes</a></div>
    </div>
    <dl class="figs">
     <div><dt><b>6</b></dt><dd><span>provedores e bancos de pagamento integrados</span></dd></div>
@@ -228,7 +231,6 @@ footer small{display:block;opacity:.7;font-size:13px}
 <section class="band alt" id="produto" aria-labelledby="t-produto">
  <div class="wrap product">
   <div>
-   <span class="kicker">Produto próprio</span>
    <h2 id="t-produto">CRM para correspondentes bancários</h2>
    <p>Propostas, comissões e faturamento do seu correspondente em um só sistema, com cada centavo calculado e registrado. Feito por quem trabalha com pagamentos e serviços financeiros há mais de uma década.</p>
    <ul>
@@ -241,7 +243,7 @@ footer small{display:block;opacity:.7;font-size:13px}
    <p class="more"><a class="btn main" href="https://wa.me/5589999305127?text=Quero%20conhecer%20o%20CRM%20para%20correspondentes%20banc%C3%A1rios.">Quero ver o CRM funcionando</a></p>
   </div>
   <div>
-   <span class="kicker">Por baixo do capô</span>
+   <span class="label">Por baixo do capô</span>
    <div class="facts">
     <div><b>6.600+</b><span>testes automatizados verificam o sistema a cada mudança</span></div>
     <div><b>95%+</b><span>de score de mutação: se uma regra de comissão quebrar, os testes percebem</span></div>
